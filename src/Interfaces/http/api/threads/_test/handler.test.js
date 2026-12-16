@@ -54,4 +54,57 @@ describe('ThreadsHandler', () => {
 
     expect(next).toHaveBeenCalledWith(error);
   });
+
+  it('should respond 201 with added comment', async () => {
+    const addedComment = {
+      id: 'comment-123',
+      content: 'sebuah comment',
+      owner: 'user-123',
+    };
+    const execute = jest.fn().mockResolvedValue(addedComment);
+    const container = {
+      getInstance: jest.fn().mockReturnValue({ execute }),
+    };
+    const handler = new ThreadsHandler(container);
+    const json = jest.fn();
+    const response = {
+      status: jest.fn().mockReturnValue({ json }),
+    };
+
+    await handler.postCommentHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123' },
+      body: { content: 'sebuah comment' },
+    }, response, jest.fn());
+
+    expect(execute).toHaveBeenCalledWith({
+      content: 'sebuah comment',
+      threadId: 'thread-123',
+      owner: 'user-123',
+    });
+    expect(response.status).toHaveBeenCalledWith(201);
+    expect(json).toHaveBeenCalledWith({
+      status: 'success',
+      data: { addedComment },
+    });
+  });
+
+  it('should forward comment error to next', async () => {
+    const error = new InvariantError('payload salah');
+    const container = {
+      getInstance: jest.fn().mockReturnValue({
+        execute: jest.fn().mockRejectedValue(error),
+      }),
+    };
+    const handler = new ThreadsHandler(container);
+    const next = jest.fn();
+
+    await handler.postCommentHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123' },
+      body: {},
+    }, {}, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+  });
 });

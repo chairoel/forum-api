@@ -8,6 +8,8 @@ const AuthenticationRepository = require('../Domains/authentications/Authenticat
 const AuthenticationRepositoryPostgres = require('./repositories/AuthenticationRepositoryPostgres');
 const ThreadRepository = require('../Domains/threads/ThreadRepository');
 const ThreadRepositoryPostgres = require('./repositories/ThreadRepositoryPostgres');
+const CommentRepository = require('../Domains/comments/CommentRepository');
+const CommentRepositoryPostgres = require('./repositories/CommentRepositoryPostgres');
 
 const PasswordHash = require('../Applications/security/PasswordHash');
 const BcryptPasswordHash = require('./security/BcryptPasswordHash');
@@ -19,6 +21,7 @@ const LoginUserUseCase = require('../Applications/use_cases/LoginUserUseCase');
 const RefreshAuthenticationUseCase = require('../Applications/use_cases/RefreshAuthenticationUseCase');
 const LogoutUserUseCase = require('../Applications/use_cases/LogoutUserUseCase');
 const AddThreadUseCase = require('../Applications/use_cases/AddThreadUseCase');
+const AddCommentUseCase = require('../Applications/use_cases/AddCommentUseCase');
 
 const container = createContainer();
 
@@ -109,12 +112,32 @@ container.register([
     },
   },
   {
+    key: CommentRepository.name,
+    Class: CommentRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        { concrete: pool },
+      ],
+    },
+  },
+  {
     key: AddThreadUseCase.name,
     Class: AddThreadUseCase,
     parameter: {
       injectType: 'destructuring',
       dependencies: [
         { name: 'threadRepository', internal: ThreadRepository.name },
+      ],
+    },
+  },
+  {
+    key: AddCommentUseCase.name,
+    Class: AddCommentUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        { name: 'threadRepository', internal: ThreadRepository.name },
+        { name: 'commentRepository', internal: CommentRepository.name },
       ],
     },
   },

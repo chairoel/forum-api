@@ -5,6 +5,11 @@ const routes = (handler) => {
   const router = express.Router();
 
   router.post('/threads', authentication, handler.postThreadHandler);
+  router.post(
+    '/threads/:threadId/comments',
+    authentication,
+    handler.postCommentHandler,
+  );
 
   return router;
 };
