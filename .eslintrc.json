@@ -1,0 +1,22 @@
+{
+  "env": {
+    "commonjs": true,
+    "es2021": true,
+    "node": true,
+    "jest": true
+  },
+  "extends": "airbnb-base",
+  "parserOptions": {
+    "ecmaVersion": "latest"
+  },
+  "rules": {
+    "no-underscore-dangle": ["error", { "allowAfterThis": true }],
+    "class-methods-use-this": "off",
+    "linebreak-style": "off",
+    "no-console": "error",
+    "camelcase": ["error", { "properties": "never", "ignoreDestructuring": true }],
+    "import/no-extraneous-dependencies": ["error", {
+      "devDependencies": ["**/_test/**", "**/*.test.js", "tests/**"]
+    }]
+  }
+}

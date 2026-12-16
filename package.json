@@ -1,0 +1,37 @@
+{
+  "name": "forum-api",
+  "version": "1.0.0",
+  "description": "Forum API dengan Clean Architecture",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "start:dev": "nodemon src/app.js",
+    "lint": "eslint ./src",
+    "migrate": "node-pg-migrate -f config/database.js up",
+    "migrate:test": "NODE_ENV=test node-pg-migrate -f config/database.js up",
+    "pretest": "npm run migrate:test",
+    "test": "jest --runInBand --coverage"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "instances-container": "^2.0.5",
+    "jsonwebtoken": "^9.0.2",
+    "nanoid": "^3.3.11",
+    "node-pg-migrate": "^6.2.2",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-plugin-import": "^2.31.0",
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.10",
+    "supertest": "^7.1.0"
+  }
+}
