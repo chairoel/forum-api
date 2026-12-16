@@ -3,6 +3,7 @@ const AddCommentUseCase = require('../../../../Applications/use_cases/AddComment
 const DeleteCommentUseCase = require('../../../../Applications/use_cases/DeleteCommentUseCase');
 const GetThreadDetailUseCase = require('../../../../Applications/use_cases/GetThreadDetailUseCase');
 const AddReplyUseCase = require('../../../../Applications/use_cases/AddReplyUseCase');
+const DeleteReplyUseCase = require('../../../../Applications/use_cases/DeleteReplyUseCase');
 
 class ThreadsHandler {
   constructor(container) {
@@ -12,6 +13,7 @@ class ThreadsHandler {
     this.deleteCommentHandler = this.deleteCommentHandler.bind(this);
     this.getThreadHandler = this.getThreadHandler.bind(this);
     this.postReplyHandler = this.postReplyHandler.bind(this);
+    this.deleteReplyHandler = this.deleteReplyHandler.bind(this);
   }
 
   async postThreadHandler(request, response, next) {
@@ -84,6 +86,26 @@ class ThreadsHandler {
       return response.status(201).json({
         status: 'success',
         data: { addedReply },
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async deleteReplyHandler(request, response, next) {
+    try {
+      const { id: owner } = request.auth;
+      const deleteReplyUseCase = this._container.getInstance(DeleteReplyUseCase.name);
+
+      await deleteReplyUseCase.execute({
+        threadId: request.params.threadId,
+        commentId: request.params.commentId,
+        replyId: request.params.replyId,
+        owner,
+      });
+
+      return response.status(200).json({
+        status: 'success',
       });
     } catch (error) {
       return next(error);

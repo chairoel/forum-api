@@ -68,6 +68,8 @@ describe('GET /threads/{threadId}', () => {
     expect(detail.comments[1].username).toEqual('dicoding');
     expect(detail.comments[1].content).toEqual('**komentar telah dihapus**');
     expect(detail.comments[0].isDelete).toBeUndefined();
+    expect(detail.comments[0].replies).toEqual([]);
+    expect(detail.comments[1].replies).toEqual([]);
     expect(new Date(detail.comments[0].date).getTime())
       .toBeLessThan(new Date(detail.comments[1].date).getTime());
   });
