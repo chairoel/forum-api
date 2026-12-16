@@ -1,6 +1,7 @@
 const AddThreadUseCase = require('../../../../Applications/use_cases/AddThreadUseCase');
 const AddCommentUseCase = require('../../../../Applications/use_cases/AddCommentUseCase');
 const DeleteCommentUseCase = require('../../../../Applications/use_cases/DeleteCommentUseCase');
+const GetThreadDetailUseCase = require('../../../../Applications/use_cases/GetThreadDetailUseCase');
 
 class ThreadsHandler {
   constructor(container) {
@@ -8,6 +9,7 @@ class ThreadsHandler {
     this.postThreadHandler = this.postThreadHandler.bind(this);
     this.postCommentHandler = this.postCommentHandler.bind(this);
     this.deleteCommentHandler = this.deleteCommentHandler.bind(this);
+    this.getThreadHandler = this.getThreadHandler.bind(this);
   }
 
   async postThreadHandler(request, response, next) {
@@ -60,6 +62,22 @@ class ThreadsHandler {
 
       return response.status(200).json({
         status: 'success',
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async getThreadHandler(request, response, next) {
+    try {
+      const getThreadDetailUseCase = this._container.getInstance(GetThreadDetailUseCase.name);
+      const thread = await getThreadDetailUseCase.execute({
+        threadId: request.params.threadId,
+      });
+
+      return response.status(200).json({
+        status: 'success',
+        data: { thread },
       });
     } catch (error) {
       return next(error);

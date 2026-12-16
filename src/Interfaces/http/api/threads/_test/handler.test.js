@@ -150,4 +150,52 @@ describe('ThreadsHandler', () => {
 
     expect(next).toHaveBeenCalledWith(error);
   });
+
+  it('should respond 200 with thread detail', async () => {
+    const thread = {
+      id: 'thread-123',
+      title: 'sebuah thread',
+      body: 'sebuah body thread',
+      date: '2021-08-08T07:19:09.775Z',
+      username: 'dicoding',
+      comments: [],
+    };
+    const execute = jest.fn().mockResolvedValue(thread);
+    const container = {
+      getInstance: jest.fn().mockReturnValue({ execute }),
+    };
+    const handler = new ThreadsHandler(container);
+    const json = jest.fn();
+    const response = {
+      status: jest.fn().mockReturnValue({ json }),
+    };
+
+    await handler.getThreadHandler({
+      params: { threadId: 'thread-123' },
+    }, response, jest.fn());
+
+    expect(execute).toHaveBeenCalledWith({ threadId: 'thread-123' });
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith({
+      status: 'success',
+      data: { thread },
+    });
+  });
+
+  it('should forward get thread error to next', async () => {
+    const error = new InvariantError('thread tidak ditemukan');
+    const container = {
+      getInstance: jest.fn().mockReturnValue({
+        execute: jest.fn().mockRejectedValue(error),
+      }),
+    };
+    const handler = new ThreadsHandler(container);
+    const next = jest.fn();
+
+    await handler.getThreadHandler({
+      params: { threadId: 'thread-xxx' },
+    }, {}, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+  });
 });

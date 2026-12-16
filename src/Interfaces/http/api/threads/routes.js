@@ -15,6 +15,7 @@ const routes = (handler) => {
     authentication,
     handler.deleteCommentHandler,
   );
+  router.get('/threads/:threadId', handler.getThreadHandler);
 
   return router;
 };
