@@ -1,4 +1,5 @@
 module.exports = {
+  watchman: false,
   testEnvironment: 'node',
   testMatch: ['**/_test/**/*.test.js'],
   setupFiles: ['<rootDir>/tests/jest.env.js'],
