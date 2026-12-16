@@ -27,6 +27,7 @@ const AddCommentUseCase = require('../Applications/use_cases/AddCommentUseCase')
 const DeleteCommentUseCase = require('../Applications/use_cases/DeleteCommentUseCase');
 const GetThreadDetailUseCase = require('../Applications/use_cases/GetThreadDetailUseCase');
 const AddReplyUseCase = require('../Applications/use_cases/AddReplyUseCase');
+const DeleteReplyUseCase = require('../Applications/use_cases/DeleteReplyUseCase');
 
 const container = createContainer();
 
@@ -174,6 +175,19 @@ container.register([
       dependencies: [
         { name: 'threadRepository', internal: ThreadRepository.name },
         { name: 'commentRepository', internal: CommentRepository.name },
+        { name: 'replyRepository', internal: ReplyRepository.name },
+      ],
+    },
+  },
+  {
+    key: DeleteReplyUseCase.name,
+    Class: DeleteReplyUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        { name: 'threadRepository', internal: ThreadRepository.name },
+        { name: 'commentRepository', internal: CommentRepository.name },
+        { name: 'replyRepository', internal: ReplyRepository.name },
       ],
     },
   },
