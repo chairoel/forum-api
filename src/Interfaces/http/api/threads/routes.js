@@ -10,6 +10,11 @@ const routes = (handler) => {
     authentication,
     handler.postCommentHandler,
   );
+  router.delete(
+    '/threads/:threadId/comments/:commentId',
+    authentication,
+    handler.deleteCommentHandler,
+  );
 
   return router;
 };

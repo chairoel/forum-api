@@ -107,4 +107,47 @@ describe('ThreadsHandler', () => {
 
     expect(next).toHaveBeenCalledWith(error);
   });
+
+  it('should respond 200 when deleting a comment', async () => {
+    const execute = jest.fn().mockResolvedValue();
+    const container = {
+      getInstance: jest.fn().mockReturnValue({ execute }),
+    };
+    const handler = new ThreadsHandler(container);
+    const json = jest.fn();
+    const response = {
+      status: jest.fn().mockReturnValue({ json }),
+    };
+
+    await handler.deleteCommentHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123', commentId: 'comment-123' },
+    }, response, jest.fn());
+
+    expect(execute).toHaveBeenCalledWith({
+      threadId: 'thread-123',
+      commentId: 'comment-123',
+      owner: 'user-123',
+    });
+    expect(response.status).toHaveBeenCalledWith(200);
+    expect(json).toHaveBeenCalledWith({ status: 'success' });
+  });
+
+  it('should forward delete comment error to next', async () => {
+    const error = new InvariantError('tidak ditemukan');
+    const container = {
+      getInstance: jest.fn().mockReturnValue({
+        execute: jest.fn().mockRejectedValue(error),
+      }),
+    };
+    const handler = new ThreadsHandler(container);
+    const next = jest.fn();
+
+    await handler.deleteCommentHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123', commentId: 'comment-xxx' },
+    }, {}, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+  });
 });
