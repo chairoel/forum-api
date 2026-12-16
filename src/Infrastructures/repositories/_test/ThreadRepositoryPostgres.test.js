@@ -58,4 +58,32 @@ describe('ThreadRepositoryPostgres', () => {
         .rejects.toThrow(NotFoundError);
     });
   });
+
+  describe('getThreadById function', () => {
+    it('should return thread detail with username', async () => {
+      await ThreadsTableTestHelper.addThread({
+        id: 'thread-123',
+        title: 'sebuah thread',
+        body: 'sebuah body thread',
+        owner: 'user-123',
+        date: '2021-08-08T07:19:09.775Z',
+      });
+      const threadRepositoryPostgres = new ThreadRepositoryPostgres(pool);
+
+      const thread = await threadRepositoryPostgres.getThreadById('thread-123');
+
+      expect(thread.id).toEqual('thread-123');
+      expect(thread.title).toEqual('sebuah thread');
+      expect(thread.body).toEqual('sebuah body thread');
+      expect(thread.username).toEqual('dicoding');
+      expect(thread.date).toBeInstanceOf(Date);
+    });
+
+    it('should throw NotFoundError when thread does not exist', async () => {
+      const threadRepositoryPostgres = new ThreadRepositoryPostgres(pool);
+
+      await expect(threadRepositoryPostgres.getThreadById('thread-xxx'))
+        .rejects.toThrow(NotFoundError);
+    });
+  });
 });

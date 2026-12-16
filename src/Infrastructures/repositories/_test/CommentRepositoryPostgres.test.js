@@ -103,4 +103,44 @@ describe('CommentRepositoryPostgres', () => {
       expect(comments[0].content).toEqual('sebuah comment');
     });
   });
+
+  describe('getCommentsByThreadId function', () => {
+    it('should return comments ordered by date and keep deleted content', async () => {
+      await UsersTableTestHelper.addUser({
+        id: 'user-456',
+        username: 'johndoe',
+        fullname: 'John Doe',
+      });
+      await CommentsTableTestHelper.addComment({
+        id: 'comment-2',
+        threadId: 'thread-123',
+        content: 'nanti',
+        owner: 'user-123',
+        date: '2021-08-08T07:26:21.338Z',
+        isDelete: true,
+      });
+      await CommentsTableTestHelper.addComment({
+        id: 'comment-1',
+        threadId: 'thread-123',
+        content: 'lebih dulu',
+        owner: 'user-456',
+        date: '2021-08-08T07:22:33.555Z',
+        isDelete: false,
+      });
+      const commentRepositoryPostgres = new CommentRepositoryPostgres(pool);
+
+      const comments = await commentRepositoryPostgres.getCommentsByThreadId('thread-123');
+
+      expect(comments).toHaveLength(2);
+      expect(comments[0].id).toEqual('comment-1');
+      expect(comments[0].username).toEqual('johndoe');
+      expect(comments[0].content).toEqual('lebih dulu');
+      expect(comments[0].isDelete).toEqual(false);
+      expect(comments[1].id).toEqual('comment-2');
+      expect(comments[1].username).toEqual('dicoding');
+      expect(comments[1].content).toEqual('nanti');
+      expect(comments[1].isDelete).toEqual(true);
+      expect(comments[0].date).toBeInstanceOf(Date);
+    });
+  });
 });
