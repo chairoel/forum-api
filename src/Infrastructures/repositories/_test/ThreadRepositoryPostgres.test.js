@@ -1,0 +1,43 @@
+const pool = require('../../database/postgres/pool');
+const ThreadRepositoryPostgres = require('../ThreadRepositoryPostgres');
+const UsersTableTestHelper = require('../../../../tests/UsersTableTestHelper');
+const ThreadsTableTestHelper = require('../../../../tests/ThreadsTableTestHelper');
+const truncateTables = require('../../../../tests/truncateTables');
+
+describe('ThreadRepositoryPostgres', () => {
+  beforeEach(async () => {
+    await UsersTableTestHelper.addUser({ id: 'user-123', username: 'dicoding' });
+  });
+
+  afterEach(async () => {
+    await truncateTables();
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  describe('addThread function', () => {
+    it('should persist thread and return added thread', async () => {
+      const threadRepositoryPostgres = new ThreadRepositoryPostgres(pool);
+      const addThread = {
+        title: 'sebuah thread',
+        body: 'sebuah body thread',
+      };
+
+      const addedThread = await threadRepositoryPostgres.addThread(addThread, 'user-123');
+      const threads = await ThreadsTableTestHelper.findThreadById(addedThread.id);
+
+      expect(addedThread).toStrictEqual({
+        id: addedThread.id,
+        title: 'sebuah thread',
+        owner: 'user-123',
+      });
+      expect(addedThread.id).toMatch(/^thread-/);
+      expect(threads).toHaveLength(1);
+      expect(threads[0].title).toEqual('sebuah thread');
+      expect(threads[0].body).toEqual('sebuah body thread');
+      expect(threads[0].owner).toEqual('user-123');
+    });
+  });
+});
