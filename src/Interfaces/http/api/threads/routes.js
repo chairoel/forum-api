@@ -15,6 +15,11 @@ const routes = (handler) => {
     authentication,
     handler.deleteCommentHandler,
   );
+  router.post(
+    '/threads/:threadId/comments/:commentId/replies',
+    authentication,
+    handler.postReplyHandler,
+  );
   router.get('/threads/:threadId', handler.getThreadHandler);
 
   return router;

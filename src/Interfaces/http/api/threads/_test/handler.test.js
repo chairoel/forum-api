@@ -198,4 +198,58 @@ describe('ThreadsHandler', () => {
 
     expect(next).toHaveBeenCalledWith(error);
   });
+
+  it('should respond 201 with added reply', async () => {
+    const addedReply = {
+      id: 'reply-123',
+      content: 'sebuah balasan',
+      owner: 'user-123',
+    };
+    const execute = jest.fn().mockResolvedValue(addedReply);
+    const container = {
+      getInstance: jest.fn().mockReturnValue({ execute }),
+    };
+    const handler = new ThreadsHandler(container);
+    const json = jest.fn();
+    const response = {
+      status: jest.fn().mockReturnValue({ json }),
+    };
+
+    await handler.postReplyHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123', commentId: 'comment-123' },
+      body: { content: 'sebuah balasan' },
+    }, response, jest.fn());
+
+    expect(execute).toHaveBeenCalledWith({
+      content: 'sebuah balasan',
+      threadId: 'thread-123',
+      commentId: 'comment-123',
+      owner: 'user-123',
+    });
+    expect(response.status).toHaveBeenCalledWith(201);
+    expect(json).toHaveBeenCalledWith({
+      status: 'success',
+      data: { addedReply },
+    });
+  });
+
+  it('should forward add reply error to next', async () => {
+    const error = new InvariantError('tidak dapat membuat balasan baru');
+    const container = {
+      getInstance: jest.fn().mockReturnValue({
+        execute: jest.fn().mockRejectedValue(error),
+      }),
+    };
+    const handler = new ThreadsHandler(container);
+    const next = jest.fn();
+
+    await handler.postReplyHandler({
+      auth: { id: 'user-123' },
+      params: { threadId: 'thread-123', commentId: 'comment-123' },
+      body: {},
+    }, {}, next);
+
+    expect(next).toHaveBeenCalledWith(error);
+  });
 });

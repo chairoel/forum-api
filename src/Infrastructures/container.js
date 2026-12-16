@@ -10,6 +10,8 @@ const ThreadRepository = require('../Domains/threads/ThreadRepository');
 const ThreadRepositoryPostgres = require('./repositories/ThreadRepositoryPostgres');
 const CommentRepository = require('../Domains/comments/CommentRepository');
 const CommentRepositoryPostgres = require('./repositories/CommentRepositoryPostgres');
+const ReplyRepository = require('../Domains/replies/ReplyRepository');
+const ReplyRepositoryPostgres = require('./repositories/ReplyRepositoryPostgres');
 
 const PasswordHash = require('../Applications/security/PasswordHash');
 const BcryptPasswordHash = require('./security/BcryptPasswordHash');
@@ -24,6 +26,7 @@ const AddThreadUseCase = require('../Applications/use_cases/AddThreadUseCase');
 const AddCommentUseCase = require('../Applications/use_cases/AddCommentUseCase');
 const DeleteCommentUseCase = require('../Applications/use_cases/DeleteCommentUseCase');
 const GetThreadDetailUseCase = require('../Applications/use_cases/GetThreadDetailUseCase');
+const AddReplyUseCase = require('../Applications/use_cases/AddReplyUseCase');
 
 const container = createContainer();
 
@@ -114,6 +117,15 @@ container.register([
     },
   },
   {
+    key: ReplyRepository.name,
+    Class: ReplyRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        { concrete: pool },
+      ],
+    },
+  },
+  {
     key: CommentRepository.name,
     Class: CommentRepositoryPostgres,
     parameter: {
@@ -162,6 +174,18 @@ container.register([
       dependencies: [
         { name: 'threadRepository', internal: ThreadRepository.name },
         { name: 'commentRepository', internal: CommentRepository.name },
+      ],
+    },
+  },
+  {
+    key: AddReplyUseCase.name,
+    Class: AddReplyUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        { name: 'threadRepository', internal: ThreadRepository.name },
+        { name: 'commentRepository', internal: CommentRepository.name },
+        { name: 'replyRepository', internal: ReplyRepository.name },
       ],
     },
   },
