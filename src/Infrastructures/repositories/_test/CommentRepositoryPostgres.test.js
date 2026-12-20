@@ -4,6 +4,7 @@ const NotFoundError = require('../../../Commons/exceptions/NotFoundError');
 const UsersTableTestHelper = require('../../../../tests/UsersTableTestHelper');
 const ThreadsTableTestHelper = require('../../../../tests/ThreadsTableTestHelper');
 const CommentsTableTestHelper = require('../../../../tests/CommentsTableTestHelper');
+const LikesTableTestHelper = require('../../../../tests/LikesTableTestHelper');
 const truncateTables = require('../../../../tests/truncateTables');
 
 describe('CommentRepositoryPostgres', () => {
@@ -136,11 +137,42 @@ describe('CommentRepositoryPostgres', () => {
       expect(comments[0].username).toEqual('johndoe');
       expect(comments[0].content).toEqual('lebih dulu');
       expect(comments[0].isDelete).toEqual(false);
+      expect(comments[0].likeCount).toEqual(0);
       expect(comments[1].id).toEqual('comment-2');
       expect(comments[1].username).toEqual('dicoding');
       expect(comments[1].content).toEqual('nanti');
       expect(comments[1].isDelete).toEqual(true);
+      expect(comments[1].likeCount).toEqual(0);
       expect(comments[0].date).toBeInstanceOf(Date);
+    });
+
+    it('should return likeCount from likes of different users', async () => {
+      await UsersTableTestHelper.addUser({
+        id: 'user-456',
+        username: 'johndoe',
+        fullname: 'John Doe',
+      });
+      await CommentsTableTestHelper.addComment({
+        id: 'comment-123',
+        threadId: 'thread-123',
+        owner: 'user-123',
+      });
+      await LikesTableTestHelper.addLike({
+        id: 'like-123',
+        commentId: 'comment-123',
+        userId: 'user-123',
+      });
+      await LikesTableTestHelper.addLike({
+        id: 'like-456',
+        commentId: 'comment-123',
+        userId: 'user-456',
+      });
+      const commentRepositoryPostgres = new CommentRepositoryPostgres(pool);
+
+      const comments = await commentRepositoryPostgres.getCommentsByThreadId('thread-123');
+
+      expect(comments).toHaveLength(1);
+      expect(comments[0].likeCount).toEqual(2);
     });
   });
 });

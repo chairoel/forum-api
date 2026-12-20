@@ -65,8 +65,10 @@ describe('GET /threads/{threadId}', () => {
     expect(detail.comments[0].id).toEqual(firstComment.body.data.addedComment.id);
     expect(detail.comments[0].username).toEqual('johndoe');
     expect(detail.comments[0].content).toEqual('sebuah comment');
+    expect(detail.comments[0].likeCount).toEqual(0);
     expect(detail.comments[1].username).toEqual('dicoding');
     expect(detail.comments[1].content).toEqual('**komentar telah dihapus**');
+    expect(detail.comments[1].likeCount).toEqual(0);
     expect(detail.comments[0].isDelete).toBeUndefined();
     expect(detail.comments[0].replies).toEqual([]);
     expect(detail.comments[1].replies).toEqual([]);

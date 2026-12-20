@@ -4,6 +4,7 @@ const DeleteCommentUseCase = require('../../../../Applications/use_cases/DeleteC
 const GetThreadDetailUseCase = require('../../../../Applications/use_cases/GetThreadDetailUseCase');
 const AddReplyUseCase = require('../../../../Applications/use_cases/AddReplyUseCase');
 const DeleteReplyUseCase = require('../../../../Applications/use_cases/DeleteReplyUseCase');
+const ToggleLikeUseCase = require('../../../../Applications/use_cases/ToggleLikeUseCase');
 
 class ThreadsHandler {
   constructor(container) {
@@ -14,6 +15,7 @@ class ThreadsHandler {
     this.getThreadHandler = this.getThreadHandler.bind(this);
     this.postReplyHandler = this.postReplyHandler.bind(this);
     this.deleteReplyHandler = this.deleteReplyHandler.bind(this);
+    this.putLikeHandler = this.putLikeHandler.bind(this);
   }
 
   async postThreadHandler(request, response, next) {
@@ -102,6 +104,25 @@ class ThreadsHandler {
         commentId: request.params.commentId,
         replyId: request.params.replyId,
         owner,
+      });
+
+      return response.status(200).json({
+        status: 'success',
+      });
+    } catch (error) {
+      return next(error);
+    }
+  }
+
+  async putLikeHandler(request, response, next) {
+    try {
+      const { id: userId } = request.auth;
+      const toggleLikeUseCase = this._container.getInstance(ToggleLikeUseCase.name);
+
+      await toggleLikeUseCase.execute({
+        threadId: request.params.threadId,
+        commentId: request.params.commentId,
+        userId,
       });
 
       return response.status(200).json({

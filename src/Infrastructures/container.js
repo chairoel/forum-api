@@ -12,6 +12,8 @@ const CommentRepository = require('../Domains/comments/CommentRepository');
 const CommentRepositoryPostgres = require('./repositories/CommentRepositoryPostgres');
 const ReplyRepository = require('../Domains/replies/ReplyRepository');
 const ReplyRepositoryPostgres = require('./repositories/ReplyRepositoryPostgres');
+const LikeRepository = require('../Domains/likes/LikeRepository');
+const LikeRepositoryPostgres = require('./repositories/LikeRepositoryPostgres');
 
 const PasswordHash = require('../Applications/security/PasswordHash');
 const BcryptPasswordHash = require('./security/BcryptPasswordHash');
@@ -28,6 +30,7 @@ const DeleteCommentUseCase = require('../Applications/use_cases/DeleteCommentUse
 const GetThreadDetailUseCase = require('../Applications/use_cases/GetThreadDetailUseCase');
 const AddReplyUseCase = require('../Applications/use_cases/AddReplyUseCase');
 const DeleteReplyUseCase = require('../Applications/use_cases/DeleteReplyUseCase');
+const ToggleLikeUseCase = require('../Applications/use_cases/ToggleLikeUseCase');
 
 const container = createContainer();
 
@@ -136,6 +139,15 @@ container.register([
     },
   },
   {
+    key: LikeRepository.name,
+    Class: LikeRepositoryPostgres,
+    parameter: {
+      dependencies: [
+        { concrete: pool },
+      ],
+    },
+  },
+  {
     key: AddThreadUseCase.name,
     Class: AddThreadUseCase,
     parameter: {
@@ -200,6 +212,18 @@ container.register([
         { name: 'threadRepository', internal: ThreadRepository.name },
         { name: 'commentRepository', internal: CommentRepository.name },
         { name: 'replyRepository', internal: ReplyRepository.name },
+      ],
+    },
+  },
+  {
+    key: ToggleLikeUseCase.name,
+    Class: ToggleLikeUseCase,
+    parameter: {
+      injectType: 'destructuring',
+      dependencies: [
+        { name: 'threadRepository', internal: ThreadRepository.name },
+        { name: 'commentRepository', internal: CommentRepository.name },
+        { name: 'likeRepository', internal: LikeRepository.name },
       ],
     },
   },

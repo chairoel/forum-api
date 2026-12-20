@@ -47,10 +47,13 @@ class CommentRepositoryPostgres extends CommentRepository {
 
   async getCommentsByThreadId(threadId) {
     const query = {
-      text: `SELECT comments.id, users.username, comments.date, comments.content, comments.is_delete
+      text: `SELECT comments.id, users.username, comments.date, comments.content,
+                    comments.is_delete, COUNT(likes.id)::int AS like_count
              FROM comments
              INNER JOIN users ON users.id = comments.owner
+             LEFT JOIN likes ON likes.comment_id = comments.id
              WHERE comments.thread_id = $1
+             GROUP BY comments.id, users.username, comments.date, comments.content, comments.is_delete
              ORDER BY comments.date ASC`,
       values: [threadId],
     };
@@ -63,6 +66,7 @@ class CommentRepositoryPostgres extends CommentRepository {
       date: row.date,
       content: row.content,
       isDelete: row.is_delete,
+      likeCount: row.like_count,
     }));
   }
 }

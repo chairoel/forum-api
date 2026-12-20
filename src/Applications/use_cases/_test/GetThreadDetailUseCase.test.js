@@ -20,6 +20,7 @@ describe('GetThreadDetailUseCase', () => {
           date: new Date('2021-08-08T07:22:33.555Z'),
           content: 'sebuah comment',
           isDelete: false,
+          likeCount: 1,
         },
         {
           id: 'comment-456',
@@ -27,6 +28,7 @@ describe('GetThreadDetailUseCase', () => {
           date: new Date('2021-08-08T07:26:21.338Z'),
           content: 'asli',
           isDelete: true,
+          likeCount: 0,
         },
       ]),
     };
@@ -45,6 +47,8 @@ describe('GetThreadDetailUseCase', () => {
     expect(mockCommentRepository.getCommentsByThreadId).toHaveBeenCalledWith('thread-123');
     expect(thread.comments[0].content).toEqual('sebuah comment');
     expect(thread.comments[1].content).toEqual('**komentar telah dihapus**');
+    expect(thread.comments[0].likeCount).toEqual(1);
+    expect(thread.comments[1].likeCount).toEqual(0);
     expect(thread.comments[0].isDelete).toBeUndefined();
     expect(thread.comments[1].isDelete).toBeUndefined();
     expect(thread.comments.map((comment) => comment.id)).toEqual(['comment-123', 'comment-456']);
@@ -71,6 +75,7 @@ describe('GetThreadDetailUseCase', () => {
           date: '2021-08-08T07:22:33.555Z',
           content: 'sebuah comment',
           isDelete: false,
+          likeCount: 0,
         },
         {
           id: 'comment-456',
@@ -78,6 +83,7 @@ describe('GetThreadDetailUseCase', () => {
           date: '2021-08-08T07:26:21.338Z',
           content: 'komentar lain',
           isDelete: false,
+          likeCount: 0,
         },
       ]),
     };

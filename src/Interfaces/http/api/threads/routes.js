@@ -25,6 +25,11 @@ const routes = (handler) => {
     authentication,
     handler.deleteReplyHandler,
   );
+  router.put(
+    '/threads/:threadId/comments/:commentId/likes',
+    authentication,
+    handler.putLikeHandler,
+  );
   router.get('/threads/:threadId', handler.getThreadHandler);
 
   return router;
