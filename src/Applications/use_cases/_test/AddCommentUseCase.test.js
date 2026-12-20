@@ -10,15 +10,21 @@ describe('AddCommentUseCase', () => {
       threadId: 'thread-123',
       owner: 'user-123',
     };
+    const mockAddedComment = {
+      id: 'comment-123',
+      content: 'konten-dari-repository',
+      owner: 'user-dari-repository',
+    };
+    const expectedAddedComment = new AddedComment({
+      id: mockAddedComment.id,
+      content: useCasePayload.content,
+      owner: useCasePayload.owner,
+    });
     const mockThreadRepository = {
       verifyThreadExists: jest.fn().mockResolvedValue(),
     };
     const mockCommentRepository = {
-      addComment: jest.fn().mockImplementation(() => Promise.resolve({
-        id: 'comment-123',
-        content: 'sebuah comment',
-        owner: 'user-123',
-      })),
+      addComment: jest.fn().mockResolvedValue(mockAddedComment),
     };
     const addCommentUseCase = new AddCommentUseCase({
       threadRepository: mockThreadRepository,
@@ -27,17 +33,16 @@ describe('AddCommentUseCase', () => {
 
     const addedComment = await addCommentUseCase.execute(useCasePayload);
 
-    expect(addedComment).toStrictEqual(new AddedComment({
-      id: 'comment-123',
-      content: 'sebuah comment',
-      owner: 'user-123',
-    }));
-    expect(mockThreadRepository.verifyThreadExists).toHaveBeenCalledWith('thread-123');
+    expect(addedComment).toStrictEqual(expectedAddedComment);
+    expect(mockThreadRepository.verifyThreadExists)
+      .toHaveBeenCalledWith(useCasePayload.threadId);
     expect(mockCommentRepository.addComment).toHaveBeenCalledWith({
-      content: 'sebuah comment',
-      threadId: 'thread-123',
-      owner: 'user-123',
+      content: useCasePayload.content,
+      threadId: useCasePayload.threadId,
+      owner: useCasePayload.owner,
     });
+    expect(mockThreadRepository.verifyThreadExists.mock.invocationCallOrder[0])
+      .toBeLessThan(mockCommentRepository.addComment.mock.invocationCallOrder[0]);
   });
 
   it('should throw NotFoundError and not add comment when thread does not exist', async () => {

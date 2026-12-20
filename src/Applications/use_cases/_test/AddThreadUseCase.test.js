@@ -10,12 +10,18 @@ describe('AddThreadUseCase', () => {
       body: 'sebuah body thread',
       owner: 'user-123',
     };
+    const mockAddedThread = {
+      id: 'thread-123',
+      title: 'judul-dari-repository',
+      owner: 'user-dari-repository',
+    };
+    const expectedAddedThread = new AddedThread({
+      id: mockAddedThread.id,
+      title: useCasePayload.title,
+      owner: useCasePayload.owner,
+    });
     const mockThreadRepository = {
-      addThread: jest.fn().mockImplementation(() => Promise.resolve({
-        id: 'thread-123',
-        title: 'sebuah thread',
-        owner: 'user-123',
-      })),
+      addThread: jest.fn().mockResolvedValue(mockAddedThread),
     };
     const addThreadUseCase = new AddThreadUseCase({
       threadRepository: mockThreadRepository,
@@ -23,11 +29,7 @@ describe('AddThreadUseCase', () => {
 
     const addedThread = await addThreadUseCase.execute(useCasePayload);
 
-    expect(addedThread).toStrictEqual(new AddedThread({
-      id: 'thread-123',
-      title: 'sebuah thread',
-      owner: 'user-123',
-    }));
+    expect(addedThread).toStrictEqual(expectedAddedThread);
     expect(mockThreadRepository.addThread).toHaveBeenCalledWith(
       new AddThread({
         title: useCasePayload.title,

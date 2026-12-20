@@ -11,13 +11,18 @@ class AddUserUseCase {
     const registerUser = new RegisterUser(useCasePayload);
     await this._userRepository.verifyAvailableUsername(registerUser.username);
     const hashedPassword = await this._passwordHash.hash(registerUser.password);
-    const registeredUser = await this._userRepository.addUser({
+    const userToAdd = new RegisterUser({
       username: registerUser.username,
       password: hashedPassword,
       fullname: registerUser.fullname,
     });
+    const addedUser = await this._userRepository.addUser(userToAdd);
 
-    return new RegisteredUser(registeredUser);
+    return new RegisteredUser({
+      id: addedUser.id,
+      username: userToAdd.username,
+      fullname: userToAdd.fullname,
+    });
   }
 }
 

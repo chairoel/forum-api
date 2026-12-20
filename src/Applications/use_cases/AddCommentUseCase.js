@@ -19,7 +19,11 @@ class AddCommentUseCase {
       owner,
     });
 
-    return new AddedComment(addedComment);
+    return new AddedComment({
+      id: addedComment.id,
+      content: addComment.content,
+      owner,
+    });
   }
 }
 

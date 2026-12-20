@@ -23,7 +23,11 @@ class AddReplyUseCase {
       owner,
     });
 
-    return new AddedReply(addedReply);
+    return new AddedReply({
+      id: addedReply.id,
+      content: addReply.content,
+      owner,
+    });
   }
 }
 

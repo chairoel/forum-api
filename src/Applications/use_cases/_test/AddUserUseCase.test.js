@@ -10,14 +10,20 @@ describe('AddUserUseCase', () => {
       password: 'secret',
       fullname: 'Dicoding Indonesia',
     };
+    const mockAddedUser = {
+      id: 'user-123',
+      username: 'user-dari-repository',
+      fullname: 'Nama Dari Repository',
+    };
+    const expectedRegisteredUser = new RegisteredUser({
+      id: mockAddedUser.id,
+      username: useCasePayload.username,
+      fullname: useCasePayload.fullname,
+    });
 
     const mockUserRepository = {
       verifyAvailableUsername: jest.fn().mockResolvedValue(),
-      addUser: jest.fn().mockImplementation(() => Promise.resolve({
-        id: 'user-123',
-        username: 'dicoding',
-        fullname: 'Dicoding Indonesia',
-      })),
+      addUser: jest.fn().mockResolvedValue(mockAddedUser),
     };
     const mockPasswordHash = {
       hash: jest.fn().mockResolvedValue('encrypted_password'),
@@ -30,11 +36,7 @@ describe('AddUserUseCase', () => {
 
     const registeredUser = await addUserUseCase.execute(useCasePayload);
 
-    expect(registeredUser).toStrictEqual(new RegisteredUser({
-      id: 'user-123',
-      username: 'dicoding',
-      fullname: 'Dicoding Indonesia',
-    }));
+    expect(registeredUser).toStrictEqual(expectedRegisteredUser);
     expect(mockUserRepository.verifyAvailableUsername)
       .toHaveBeenCalledWith(useCasePayload.username);
     expect(mockPasswordHash.hash).toHaveBeenCalledWith(useCasePayload.password);
@@ -43,6 +45,13 @@ describe('AddUserUseCase', () => {
       password: 'encrypted_password',
       fullname: useCasePayload.fullname,
     }));
+
+    const verifyUsernameOrder = mockUserRepository.verifyAvailableUsername
+      .mock.invocationCallOrder[0];
+    const hashPasswordOrder = mockPasswordHash.hash.mock.invocationCallOrder[0];
+    const addUserOrder = mockUserRepository.addUser.mock.invocationCallOrder[0];
+    expect(verifyUsernameOrder).toBeLessThan(hashPasswordOrder);
+    expect(hashPasswordOrder).toBeLessThan(addUserOrder);
   });
 
   it('should throw InvariantError and not call repository when payload is invalid', async () => {

@@ -11,7 +11,11 @@ class AddThreadUseCase {
     const addThread = new AddThread({ title, body });
     const addedThread = await this._threadRepository.addThread(addThread, owner);
 
-    return new AddedThread(addedThread);
+    return new AddedThread({
+      id: addedThread.id,
+      title: addThread.title,
+      owner,
+    });
   }
 }
 

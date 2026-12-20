@@ -11,6 +11,16 @@ describe('AddReplyUseCase', () => {
       commentId: 'comment-123',
       owner: 'user-123',
     };
+    const mockAddedReply = {
+      id: 'reply-123',
+      content: 'konten-dari-repository',
+      owner: 'user-dari-repository',
+    };
+    const expectedAddedReply = new AddedReply({
+      id: mockAddedReply.id,
+      content: useCasePayload.content,
+      owner: useCasePayload.owner,
+    });
     const mockThreadRepository = {
       verifyThreadExists: jest.fn().mockResolvedValue(),
     };
@@ -18,11 +28,7 @@ describe('AddReplyUseCase', () => {
       verifyCommentOwner: jest.fn().mockResolvedValue('user-456'),
     };
     const mockReplyRepository = {
-      addReply: jest.fn().mockImplementation(() => Promise.resolve({
-        id: 'reply-123',
-        content: 'sebuah balasan',
-        owner: 'user-123',
-      })),
+      addReply: jest.fn().mockResolvedValue(mockAddedReply),
     };
     const addReplyUseCase = new AddReplyUseCase({
       threadRepository: mockThreadRepository,
@@ -32,21 +38,24 @@ describe('AddReplyUseCase', () => {
 
     const addedReply = await addReplyUseCase.execute(useCasePayload);
 
-    expect(addedReply).toStrictEqual(new AddedReply({
-      id: 'reply-123',
-      content: 'sebuah balasan',
-      owner: 'user-123',
-    }));
-    expect(mockThreadRepository.verifyThreadExists).toHaveBeenCalledWith('thread-123');
+    expect(addedReply).toStrictEqual(expectedAddedReply);
+    expect(mockThreadRepository.verifyThreadExists)
+      .toHaveBeenCalledWith(useCasePayload.threadId);
     expect(mockCommentRepository.verifyCommentOwner).toHaveBeenCalledWith({
-      commentId: 'comment-123',
-      threadId: 'thread-123',
+      commentId: useCasePayload.commentId,
+      threadId: useCasePayload.threadId,
     });
     expect(mockReplyRepository.addReply).toHaveBeenCalledWith({
-      content: 'sebuah balasan',
-      commentId: 'comment-123',
-      owner: 'user-123',
+      content: useCasePayload.content,
+      commentId: useCasePayload.commentId,
+      owner: useCasePayload.owner,
     });
+
+    const verifyThreadOrder = mockThreadRepository.verifyThreadExists.mock.invocationCallOrder[0];
+    const verifyCommentOrder = mockCommentRepository.verifyCommentOwner.mock.invocationCallOrder[0];
+    const addReplyOrder = mockReplyRepository.addReply.mock.invocationCallOrder[0];
+    expect(verifyThreadOrder).toBeLessThan(verifyCommentOrder);
+    expect(verifyCommentOrder).toBeLessThan(addReplyOrder);
   });
 
   it('should not call comment or reply repository when thread does not exist', async () => {
